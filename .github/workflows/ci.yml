@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: 语法检查（bash + fish）
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 装 fish 与 shellcheck
+        run: sudo apt-get update && sudo apt-get install -y fish shellcheck
+
+      - name: bash 语法检查
+        run: bash -n scripts/install.sh
+
+      - name: shellcheck
+        run: shellcheck scripts/install.sh
+
+      - name: fish 语法检查
+        run: fish -n fish/conf.d/nvm.fish && fish -n fish/config.fish
